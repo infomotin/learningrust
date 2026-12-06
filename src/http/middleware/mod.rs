@@ -1,11 +1,7 @@
 mod handle_inertia_requests;
+mod resolve_tenant;
 
-use laravel::http::{Next, middleware};
-use laravel::prelude::*;
+use laravel::http::middleware;
 
 pub use handle_inertia_requests::HandleInertiaRequests;
-
-#[middleware]
-pub async fn example_middleware(request: Request, next: Next) -> Response {
-    next.run(request).await
-}
+pub use resolve_tenant::resolve_tenant;
