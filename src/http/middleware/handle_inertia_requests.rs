@@ -85,6 +85,10 @@ impl inertia::Middleware for HandleInertiaRequests {
     }
 
     fn configure(&self, config: inertia::Config) -> inertia::Config {
-        config.encrypt_history(true)
+        // Inertia can only encrypt browser history when the site is served over HTTPS.
+        // Local development runs on plain HTTP, so encryption is enabled per environment.
+        let encrypt_history = laravel::config().app.url.starts_with("https://");
+
+        config.encrypt_history(encrypt_history)
     }
 }

@@ -20,6 +20,7 @@ pub fn routes(route: &mut Router) {
 
     route.middleware(Authenticate).group(|route| {
         route.get("/dashboard", dashboard::show);
+        route.post("/logout", authentication::logout);
         route.get("/roles", roles::index);
         route.post("/tenant/switch", tenants::switch);
         route.post("/demo/run", demo_runs::store);

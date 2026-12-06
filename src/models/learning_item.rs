@@ -120,11 +120,7 @@ pub struct LearningItemFactory;
 impl LearningItemFactory {
     fn definition(fake: &mut Faker) -> impl IntoCreate<LearningItem> {
         let title = fake.sentence();
-        let slug = title
-            .to_lowercase()
-            .chars()
-            .filter(|character| character.is_alphanumeric() || *character == '-')
-            .collect::<String>();
+        let slug = fake.unique().slug();
 
         create!(LearningItem {
             tenant: Tenant::factory(),

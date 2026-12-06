@@ -73,16 +73,7 @@ export default function Error({ error }: ErrorProps) {
                     </Link>
 
                     <div className="mt-10">
-                        <p
-                            className="text-7xl font-black tracking-tight text-transparent sm:text-8xl"
-                            style={{
-                                backgroundImage: 'linear-gradient(135deg, #a5b4fc 0%, #7dd3fc 100%)',
-                                backgroundClip: 'text',
-                                WebkitBackgroundClip: 'text',
-                            }}
-                        >
-                            {status}
-                        </p>
+                        <p className="text-7xl font-black tracking-tight text-indigo-300 sm:text-8xl">{status}</p>
                         <h1 className="mt-5 text-3xl font-bold tracking-tight sm:text-4xl">{content.title}</h1>
                         <p className="mx-auto mt-4 max-w-xl text-base leading-7 text-slate-400">
                             {content.description}

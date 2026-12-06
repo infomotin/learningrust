@@ -79,10 +79,7 @@ export default function Login() {
                                 Your practical learning workspace
                             </span>
                             <h1 className="mt-6 text-5xl font-bold leading-[1.08] tracking-tight xl:text-6xl">
-                                Build skills through{' '}
-                                <span className="bg-gradient-to-r from-indigo-300 to-sky-300 bg-clip-text text-transparent">
-                                    real projects.
-                                </span>
+                                Build skills through <span className="text-indigo-300">real projects.</span>
                             </h1>
                             <p className="mt-6 max-w-lg text-lg leading-8 text-slate-300">
                                 Track learning items, collaborate with your team, and turn every exercise into

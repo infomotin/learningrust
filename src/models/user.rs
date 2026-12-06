@@ -148,4 +148,11 @@ impl UserFactory {
     pub fn role(self, role: Role) -> Self {
         self.state(move |user, _| user.role(role))
     }
+
+    /// Attach the generated user to an existing tenant.
+    pub fn tenant(self, tenant: &Tenant) -> Self {
+        let tenant_id = tenant.id;
+
+        self.state(move |user, _| user.tenant_id(Some(tenant_id)))
+    }
 }
