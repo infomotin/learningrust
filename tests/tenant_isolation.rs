@@ -19,9 +19,7 @@ async fn a_tenant_only_lists_its_own_learning_items(app: Application) -> laravel
         .component("LearningItems/Index")
         .has_count("items", 3)
         .satisfies("items", |items: Vec<Value>| {
-            items
-                .iter()
-                .all(|item| item["tenant_name"] == "Acme Learning Lab")
+            items.iter().all(|item| item["tenant_name"] == "Acme Learning Lab")
         });
 
     Ok(())
@@ -43,18 +41,16 @@ async fn a_tenant_cannot_open_another_tenants_learning_item(app: Application) ->
         .await
         .assert_not_found();
 
-    app.put(
-        format!("/learning-items/{}", globex_item.id),
-    )
-    .acting_as(&member)
-    .form([
-        ("title", "Hijacked"),
-        ("slug", "hijacked"),
-        ("status", "planned"),
-        ("points", "0"),
-    ])
-    .await
-    .assert_not_found();
+    app.put(format!("/learning-items/{}", globex_item.id))
+        .acting_as(&member)
+        .form([
+            ("title", "Hijacked"),
+            ("slug", "hijacked"),
+            ("status", "planned"),
+            ("points", "0"),
+        ])
+        .await
+        .assert_not_found();
 
     app.delete(format!("/learning-items/{}", globex_item.id))
         .acting_as(&member)
@@ -76,16 +72,10 @@ async fn the_json_api_is_scoped_to_the_active_tenant(app: Application) -> larave
     response.assert_ok();
 
     let body = response.json();
-    let data = body["data"]
-        .as_array()
-        .expect("the API returns a data array")
-        .clone();
+    let data = body["data"].as_array().expect("the API returns a data array").clone();
 
     assert_eq!(data.len(), 3);
-    assert!(
-        data.iter()
-            .all(|item| item["tenant_name"] == "Acme Learning Lab")
-    );
+    assert!(data.iter().all(|item| item["tenant_name"] == "Acme Learning Lab"));
 
     Ok(())
 }

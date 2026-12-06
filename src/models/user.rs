@@ -1,5 +1,5 @@
-use laravel::auth::{Authenticatable, RememberToken};
 use laravel::Enum;
+use laravel::auth::{Authenticatable, RememberToken};
 use laravel::hash::PasswordHash;
 use laravel::model::{BelongsTo, Faker, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
@@ -18,13 +18,7 @@ pub enum Role {
 }
 
 impl Role {
-    pub const ALL: [Self; 5] = [
-        Self::SuperAdmin,
-        Self::Admin,
-        Self::Manager,
-        Self::Member,
-        Self::Viewer,
-    ];
+    pub const ALL: [Self; 5] = [Self::SuperAdmin, Self::Admin, Self::Manager, Self::Member, Self::Viewer];
 
     pub fn label(self) -> &'static str {
         match self {
@@ -77,12 +71,7 @@ impl Role {
                 "reports.view",
                 "roles.view",
             ],
-            Self::Member => &[
-                "items.view",
-                "items.create",
-                "items.update",
-                "items.complete",
-            ],
+            Self::Member => &["items.view", "items.create", "items.update", "items.complete"],
             Self::Viewer => &["items.view", "roles.view"],
         }
     }

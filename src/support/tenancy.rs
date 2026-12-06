@@ -22,10 +22,10 @@ pub async fn resolve_tenant(request: &Request) -> laravel::Result<Option<Tenant>
             .ok()
             .and_then(|session| session.get::<u64>("tenant_id"));
 
-        if let Some(tenant_id) = selected_tenant_id {
-            if let Some(tenant) = Tenant::find(tenant_id).await? {
-                return Ok(Some(tenant));
-            }
+        if let Some(tenant_id) = selected_tenant_id
+            && let Some(tenant) = Tenant::find(tenant_id).await?
+        {
+            return Ok(Some(tenant));
         }
 
         return Tenant::query().order_by(Tenant::id).first().await;
@@ -35,7 +35,7 @@ pub async fn resolve_tenant(request: &Request) -> laravel::Result<Option<Tenant>
         return Ok(None);
     };
 
-    Ok(Tenant::find(tenant_id).await?)
+    Tenant::find(tenant_id).await
 }
 
 /// The active tenant, loaded once per request.
@@ -45,7 +45,7 @@ pub async fn active_tenant() -> laravel::Result<Option<Tenant>> {
         return Ok(None);
     };
 
-    Ok(Tenant::find(tenant_id).await?)
+    Tenant::find(tenant_id).await
 }
 
 pub fn active_tenant_id() -> laravel::Result<Option<u64>> {
@@ -53,9 +53,7 @@ pub fn active_tenant_id() -> laravel::Result<Option<u64>> {
 }
 
 pub async fn require_active_tenant() -> laravel::Result<Tenant> {
-    active_tenant()
-        .await?
-        .ok_or_else(|| TenantUnavailable.into())
+    active_tenant().await?.ok_or_else(|| TenantUnavailable.into())
 }
 
 pub fn tenant_scope(user: &User, tenant_id: u64) -> laravel::Result<()> {

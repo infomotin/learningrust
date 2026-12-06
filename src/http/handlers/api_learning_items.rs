@@ -6,9 +6,7 @@ use serde_json::json;
 use crate::http::handlers::learning_items::{
     LearningItemFilters, LearningItemView, StoreLearningItem, UpdateLearningItem,
 };
-use crate::models::{
-    LearningItem, LearningItemPolicy, LearningStatus, User,
-};
+use crate::models::{LearningItem, LearningItemPolicy, LearningStatus, User};
 use crate::support::errors::ResourceConflict;
 use crate::support::tenancy::{require_active_tenant, tenant_scope};
 
@@ -27,9 +25,7 @@ pub async fn index(
 
     if !filters.search.trim().is_empty() {
         let search = filters.search.trim().to_owned();
-        query = query.filter(
-            LearningItem::title.contains(search.clone()) | LearningItem::slug.contains(search),
-        );
+        query = query.filter(LearningItem::title.contains(search.clone()) | LearningItem::slug.contains(search));
     }
 
     if let Some(status) = filters.status {
@@ -37,10 +33,7 @@ pub async fn index(
     }
 
     let items = query.limit(100).get().await?;
-    let data = items
-        .iter()
-        .map(LearningItemView::from_model)
-        .collect::<Vec<_>>();
+    let data = items.iter().map(LearningItemView::from_model).collect::<Vec<_>>();
 
     Ok(Json(json!({ "data": data })))
 }
@@ -132,10 +125,7 @@ pub async fn update(
     Ok(Json(json!({ "data": LearningItemView::from_model(&item) })))
 }
 
-pub async fn destroy(
-    Authenticated(user): Authenticated<User>,
-    item: LearningItem,
-) -> laravel::Result<NoContent> {
+pub async fn destroy(Authenticated(user): Authenticated<User>, item: LearningItem) -> laravel::Result<NoContent> {
     let tenant = require_active_tenant().await?;
     tenant_scope(&user, tenant.id)?;
     user.authorize(LearningItemPolicy::delete, (&item, tenant.id)).await?;

@@ -36,12 +36,7 @@ pub async fn queue_demo_batch(tenant_id: u64) -> laravel::Result<Option<queue::B
         return Ok(None);
     }
 
-    let batch_id = queue::batch(
-        items
-            .into_iter()
-            .map(|item| ScoreLearningItem { item_id: item.id }),
-    )
-    .await?;
+    let batch_id = queue::batch(items.into_iter().map(|item| ScoreLearningItem { item_id: item.id })).await?;
 
     Ok(Some(batch_id))
 }

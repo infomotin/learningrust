@@ -18,9 +18,7 @@ async fn learning_item() -> laravel::Result<(Tenant, User, LearningItem)> {
 async fn scoring_a_learning_item_marks_it_as_scored(app: Application) -> laravel::Result<()> {
     let (_tenant, _user, item) = learning_item().await?;
 
-    app.job(ScoreLearningItem { item_id: item.id })
-        .await
-        .assert_succeeded();
+    app.job(ScoreLearningItem { item_id: item.id }).await.assert_succeeded();
 
     let item = LearningItem::find_or_fail(item.id).await?;
 

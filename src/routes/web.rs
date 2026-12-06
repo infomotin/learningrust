@@ -4,19 +4,16 @@ use laravel::prelude::*;
 use laravel::routing::resource;
 
 use crate::http::handlers::{
-    api_learning_items, authentication, dashboard, demo_runs, learning_item_completions,
-    learning_items, roles, tenants,
+    api_learning_items, authentication, dashboard, demo_runs, learning_item_completions, learning_items, roles, tenants,
 };
 
 pub fn routes(route: &mut Router) {
     route.get("/", async || Redirect::to("/dashboard"));
 
-    route
-        .middleware(RedirectIfAuthenticated)
-        .group(|route| {
-            route.get("/login", authentication::show_login);
-            route.post("/login", authentication::login);
-        });
+    route.middleware(RedirectIfAuthenticated).group(|route| {
+        route.get("/login", authentication::show_login);
+        route.post("/login", authentication::login);
+    });
 
     route.middleware(Authenticate).group(|route| {
         route.get("/dashboard", dashboard::show);

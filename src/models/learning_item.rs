@@ -1,5 +1,5 @@
-use laravel::auth::{Access, policy};
 use laravel::Enum;
+use laravel::auth::{Access, policy};
 use laravel::model::{BelongsTo, Faker, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
 use serde::{Deserialize, Serialize};
@@ -16,12 +16,7 @@ pub enum LearningStatus {
 }
 
 impl LearningStatus {
-    pub const ALL: [Self; 4] = [
-        Self::Planned,
-        Self::InProgress,
-        Self::Completed,
-        Self::Archived,
-    ];
+    pub const ALL: [Self; 4] = [Self::Planned, Self::InProgress, Self::Completed, Self::Archived];
 
     pub fn label(self) -> &'static str {
         match self {
@@ -60,8 +55,12 @@ pub struct LearningItemPolicy;
 #[policy]
 impl LearningItemPolicy {
     pub fn view(user: &User, item: &LearningItem, tenant_id: u64) -> Access {
-        if !Self::is_in_tenant(user, item, tenant_id) || !user.has_permission("items.view") {
+        if !Self::is_in_tenant(user, item, tenant_id) {
             return Access::deny_as_not_found();
+        }
+
+        if !user.has_permission("items.view") {
+            return Access::deny("Your role cannot view learning items.");
         }
 
         Access::allow()
@@ -72,8 +71,12 @@ impl LearningItemPolicy {
     }
 
     pub fn update(user: &User, item: &LearningItem, tenant_id: u64) -> Access {
-        if !Self::is_in_tenant(user, item, tenant_id) || !user.has_permission("items.update") {
+        if !Self::is_in_tenant(user, item, tenant_id) {
             return Access::deny_as_not_found();
+        }
+
+        if !user.has_permission("items.update") {
+            return Access::deny("Your role cannot update learning items.");
         }
 
         if user.role == crate::models::Role::Member && item.user_id != user.id {
@@ -84,16 +87,24 @@ impl LearningItemPolicy {
     }
 
     pub fn delete(user: &User, item: &LearningItem, tenant_id: u64) -> Access {
-        if !Self::is_in_tenant(user, item, tenant_id) || !user.has_permission("items.delete") {
+        if !Self::is_in_tenant(user, item, tenant_id) {
             return Access::deny_as_not_found();
+        }
+
+        if !user.has_permission("items.delete") {
+            return Access::deny("Your role cannot delete learning items.");
         }
 
         Access::allow()
     }
 
     pub fn complete(user: &User, item: &LearningItem, tenant_id: u64) -> Access {
-        if !Self::is_in_tenant(user, item, tenant_id) || !user.has_permission("items.complete") {
+        if !Self::is_in_tenant(user, item, tenant_id) {
             return Access::deny_as_not_found();
+        }
+
+        if !user.has_permission("items.complete") {
+            return Access::deny("Your role cannot complete learning items.");
         }
 
         if user.role == crate::models::Role::Member && item.user_id != user.id {
@@ -137,7 +148,8 @@ impl LearningItemFactory {
 
     pub fn completed(self) -> Self {
         self.state(|item, _| {
-            item.status(LearningStatus::Completed).completed_at(laravel::now().timestamp())
+            item.status(LearningStatus::Completed)
+                .completed_at(laravel::now().timestamp())
         })
     }
 

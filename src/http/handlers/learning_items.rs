@@ -3,9 +3,7 @@ use laravel::model::{create, update};
 use laravel::prelude::*;
 use serde::Serialize;
 
-use crate::models::{
-    LearningItem, LearningItemPolicy, LearningStatus, Tenant, User,
-};
+use crate::models::{LearningItem, LearningItemPolicy, LearningStatus, Tenant, User};
 use crate::support::errors::ResourceConflict;
 use crate::support::tenancy::{require_active_tenant, tenant_scope};
 
@@ -99,9 +97,7 @@ pub async fn index(
 
     if !filters.search.trim().is_empty() {
         let search = filters.search.trim().to_owned();
-        query = query.filter(
-            LearningItem::title.contains(search.clone()) | LearningItem::slug.contains(search),
-        );
+        query = query.filter(LearningItem::title.contains(search.clone()) | LearningItem::slug.contains(search));
     }
 
     if let Some(status) = filters.status {
@@ -166,10 +162,7 @@ pub async fn store(
     Ok(redirect!(show, &item).with("status", "Learning item created."))
 }
 
-pub async fn show(
-    Authenticated(user): Authenticated<User>,
-    item: LearningItem,
-) -> laravel::Result<Page> {
+pub async fn show(Authenticated(user): Authenticated<User>, item: LearningItem) -> laravel::Result<Page> {
     let tenant = require_active_tenant().await?;
     tenant_scope(&user, tenant.id)?;
     user.authorize(LearningItemPolicy::view, (&item, tenant.id)).await?;
@@ -185,10 +178,7 @@ pub async fn show(
     ))
 }
 
-pub async fn edit(
-    Authenticated(user): Authenticated<User>,
-    item: LearningItem,
-) -> laravel::Result<Page> {
+pub async fn edit(Authenticated(user): Authenticated<User>, item: LearningItem) -> laravel::Result<Page> {
     let tenant = require_active_tenant().await?;
     tenant_scope(&user, tenant.id)?;
     user.authorize(LearningItemPolicy::update, (&item, tenant.id)).await?;
@@ -234,10 +224,7 @@ pub async fn update(
     Ok(redirect!(show, &item).with("status", "Learning item updated."))
 }
 
-pub async fn destroy(
-    Authenticated(user): Authenticated<User>,
-    item: LearningItem,
-) -> laravel::Result<Redirect> {
+pub async fn destroy(Authenticated(user): Authenticated<User>, item: LearningItem) -> laravel::Result<Redirect> {
     let tenant = require_active_tenant().await?;
     tenant_scope(&user, tenant.id)?;
     user.authorize(LearningItemPolicy::delete, (&item, tenant.id)).await?;
@@ -247,9 +234,7 @@ pub async fn destroy(
     Ok(Redirect::to("/learning-items").with("status", "Learning item deleted."))
 }
 
-pub async fn tenant_options(
-    Authenticated(user): Authenticated<User>,
-) -> laravel::Result<serde_json::Value> {
+pub async fn tenant_options(Authenticated(user): Authenticated<User>) -> laravel::Result<serde_json::Value> {
     let tenant = require_active_tenant().await?;
     tenant_scope(&user, tenant.id)?;
 
@@ -259,12 +244,14 @@ pub async fn tenant_options(
         vec![tenant]
     };
 
-    Ok(serde_json::json!(tenants
-        .iter()
-        .map(|tenant| serde_json::json!({
-            "id": tenant.id,
-            "name": tenant.name,
-            "slug": tenant.slug,
-        }))
-        .collect::<Vec<_>>()))
+    Ok(serde_json::json!(
+        tenants
+            .iter()
+            .map(|tenant| serde_json::json!({
+                "id": tenant.id,
+                "name": tenant.name,
+                "slug": tenant.slug,
+            }))
+            .collect::<Vec<_>>()
+    ))
 }

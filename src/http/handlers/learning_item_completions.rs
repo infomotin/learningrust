@@ -4,10 +4,7 @@ use laravel::prelude::*;
 use crate::models::{LearningItem, LearningItemPolicy, LearningStatus, User};
 use crate::support::tenancy::{require_active_tenant, tenant_scope};
 
-pub async fn store(
-    Authenticated(user): Authenticated<User>,
-    item: LearningItem,
-) -> laravel::Result<Redirect> {
+pub async fn store(Authenticated(user): Authenticated<User>, item: LearningItem) -> laravel::Result<Redirect> {
     let tenant = require_active_tenant().await?;
     tenant_scope(&user, tenant.id)?;
     user.authorize(LearningItemPolicy::complete, (&item, tenant.id)).await?;
@@ -20,6 +17,5 @@ pub async fn store(
     })
     .await?;
 
-    Ok(redirect!(crate::http::handlers::learning_items::show, &item)
-        .with("status", "Learning item completed."))
+    Ok(redirect!(crate::http::handlers::learning_items::show, &item).with("status", "Learning item completed."))
 }

@@ -20,10 +20,7 @@ async fn users_can_log_in(app: Application) {
     app.seed(seeders::demo).await;
 
     app.post("/login")
-        .form([
-            ("email", "admin@acme.test"),
-            ("password", "password"),
-        ])
+        .form([("email", "admin@acme.test"), ("password", "password")])
         .await
         .assert_redirect_to("/dashboard")
         .assert_authenticated();
@@ -35,10 +32,7 @@ async fn invalid_credentials_are_rejected(app: Application) {
 
     app.post("/login")
         .from("/login")
-        .form([
-            ("email", "admin@acme.test"),
-            ("password", "not-the-password"),
-        ])
+        .form([("email", "admin@acme.test"), ("password", "not-the-password")])
         .await
         .assert_redirect_back_with_errors(&["email"])
         .assert_guest();
@@ -46,9 +40,12 @@ async fn invalid_credentials_are_rejected(app: Application) {
 
 #[laravel::test]
 async fn users_can_log_out(app: Application) -> laravel::Result<()> {
-    let admin = app::models::User::first_where(app::models::User::email.eq("admin@acme.test"))
-        .await?
-        .expect("the demo seeder creates an Acme administrator");
+    let tenant = app::models::Tenant::factory().create().await?;
+    let admin = app::models::User::factory()
+        .tenant(&tenant)
+        .role(app::models::Role::Admin)
+        .create()
+        .await?;
 
     app.post("/logout")
         .acting_as(&admin)

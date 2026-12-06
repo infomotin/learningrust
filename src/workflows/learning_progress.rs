@@ -16,7 +16,10 @@ impl LearningProgressWorkflow {
     async fn handle(self, run: &Run) -> laravel::Result<()> {
         run.step("prepare learning item", async {
             let mut item = LearningItem::find_or_fail(self.item_id).await?;
-            update!(item { processing_status: "workflow_preparing" }).await?;
+            update!(item {
+                processing_status: "workflow_preparing"
+            })
+            .await?;
 
             Ok(())
         })
@@ -26,7 +29,10 @@ impl LearningProgressWorkflow {
 
         run.step("request learning review", async {
             let mut item = LearningItem::find_or_fail(self.item_id).await?;
-            update!(item { processing_status: "awaiting_review" }).await?;
+            update!(item {
+                processing_status: "awaiting_review"
+            })
+            .await?;
 
             Ok(())
         })

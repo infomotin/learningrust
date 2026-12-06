@@ -16,10 +16,10 @@ impl inertia::Middleware for HandleInertiaRequests {
             Some(user) => {
                 let mut tenants = Vec::new();
 
-                if let Some(tenant_id) = user.tenant_id {
-                    if let Some(tenant) = Tenant::find(tenant_id).await? {
-                        tenants.push(tenant);
-                    }
+                if let Some(tenant_id) = user.tenant_id
+                    && let Some(tenant) = Tenant::find(tenant_id).await?
+                {
+                    tenants.push(tenant);
                 }
 
                 tenants

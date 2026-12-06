@@ -14,11 +14,7 @@ pub async fn send_daily_learning_digest() -> laravel::Result<()> {
     let tenant_count = Tenant::query().count().await?;
     let item_count = LearningItem::query().count().await?;
 
-    tracing::info!(
-        tenant_count,
-        item_count,
-        "daily learning activity digest prepared"
-    );
+    tracing::info!(tenant_count, item_count, "daily learning activity digest prepared");
 
     Ok(())
 }

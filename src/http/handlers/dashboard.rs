@@ -7,10 +7,7 @@ use crate::models::{LearningItem, LearningStatus, Role, User};
 use crate::support::tenancy::{require_active_tenant, tenant_scope};
 
 #[laravel::auth::page(home)]
-pub async fn show(
-    Authenticated(user): Authenticated<User>,
-    session: Session,
-) -> laravel::Result<Page> {
+pub async fn show(Authenticated(user): Authenticated<User>, session: Session) -> laravel::Result<Page> {
     let tenant = require_active_tenant().await?;
     tenant_scope(&user, tenant.id)?;
 
@@ -28,10 +25,7 @@ pub async fn show(
         .filter(LearningItem::status.eq(LearningStatus::Completed))
         .count()
         .await?;
-    let team_members = User::query()
-        .filter(User::tenant_id.eq(tenant.id))
-        .count()
-        .await?;
+    let team_members = User::query().filter(User::tenant_id.eq(tenant.id)).count().await?;
 
     let recent_items = LearningItem::query()
         .filter(LearningItem::tenant_id.eq(tenant.id))

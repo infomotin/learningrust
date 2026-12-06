@@ -116,12 +116,7 @@ async fn seed_tenant(name: &str, slug: &str, description: &str) -> laravel::Resu
     .await
 }
 
-async fn seed_user(
-    tenant: &Option<&Tenant>,
-    name: &str,
-    email: &str,
-    role: Role,
-) -> laravel::Result<User> {
+async fn seed_user(tenant: &Option<&Tenant>, name: &str, email: &str, role: Role) -> laravel::Result<User> {
     User::first_or_create(
         User::email.eq(email),
         create!(User {

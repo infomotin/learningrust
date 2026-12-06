@@ -13,7 +13,10 @@ impl ScoreLearningItem {
     async fn handle(self) -> laravel::Result<()> {
         let mut item = LearningItem::find_or_fail(self.item_id).await?;
 
-        update!(item { processing_status: "scored" }).await?;
+        update!(item {
+            processing_status: "scored"
+        })
+        .await?;
 
         Ok(())
     }

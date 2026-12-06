@@ -14,8 +14,15 @@ impl RecordLearningActivity {
     async fn handle(self) -> laravel::Result<()> {
         let mut item = LearningItem::find_or_fail(self.item_id).await?;
 
-        update!(item { processing_status: "ready" }).await?;
-        tracing::info!(item_id = self.item_id, actor_id = self.actor_id, "learning activity recorded");
+        update!(item {
+            processing_status: "ready"
+        })
+        .await?;
+        tracing::info!(
+            item_id = self.item_id,
+            actor_id = self.actor_id,
+            "learning activity recorded"
+        );
 
         Ok(())
     }

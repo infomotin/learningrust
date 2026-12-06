@@ -1,6 +1,6 @@
 use app::models::{LearningItem, LearningStatus, Role, Tenant, User};
-use laravel::{queue, workflow};
 use laravel::testing::prelude::*;
+use laravel::{queue, workflow};
 use serde_json::Value;
 
 #[laravel::test]
@@ -38,9 +38,7 @@ async fn managers_can_create_learning_items(app: Application) -> laravel::Result
 }
 
 #[laravel::test]
-async fn creating_a_learning_item_queues_work_and_starts_a_workflow(
-    app: Application,
-) -> laravel::Result<()> {
+async fn creating_a_learning_item_queues_work_and_starts_a_workflow(app: Application) -> laravel::Result<()> {
     let tenant = Tenant::factory().create().await?;
     let manager = User::factory().tenant(&tenant).role(Role::Manager).create().await?;
     let queue = queue::fake();
@@ -57,10 +55,7 @@ async fn creating_a_learning_item_queues_work_and_starts_a_workflow(
         .await
         .assert_redirect();
 
-    queue.assert_chained::<(
-        app::jobs::ScoreLearningItem,
-        app::jobs::RecordLearningActivity,
-    )>();
+    queue.assert_chained::<(app::jobs::ScoreLearningItem, app::jobs::RecordLearningActivity)>();
     workflows.assert_started::<app::workflows::LearningProgressWorkflow>();
 
     Ok(())
@@ -111,6 +106,17 @@ async fn slugs_must_be_unique(app: Application) -> laravel::Result<()> {
         .assert_redirect();
 
     // The second attempt reuses the slug and is rejected with a conflict.
+    app.post("/learning-items")
+        .acting_as(&manager)
+        .form([
+            ("title", "Another duplicate slug"),
+            ("slug", "duplicate-slug"),
+            ("status", "planned"),
+            ("points", "10"),
+        ])
+        .await
+        .assert_status(409);
+
     let duplicate = LearningItem::query()
         .filter(LearningItem::slug.eq("duplicate-slug"))
         .count()

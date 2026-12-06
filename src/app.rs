@@ -28,9 +28,7 @@ pub fn configure() -> ApplicationBuilder {
             });
         })
         .with_errors(|errors, _| {
-            errors.respond(|response, _error, _request| {
-                response.with_header("cache-control", "no-store")
-            });
+            errors.respond(|response, _error, _request| response.with_header("cache-control", "no-store"));
         })
 }
 
