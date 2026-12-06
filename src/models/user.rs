@@ -1,5 +1,5 @@
 use laravel::auth::{Authenticatable, RememberToken};
-use laravel::db::Enum;
+use laravel::Enum;
 use laravel::hash::PasswordHash;
 use laravel::model::{BelongsTo, Faker, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
@@ -134,7 +134,7 @@ impl UserFactory {
         create!(User {
             name: fake.name(),
             email: fake.unique().email(),
-            email_verified_at: laravel::now(),
+            email_verified_at: laravel::now().timestamp(),
             password: "password",
             role: Role::Member,
             tenant_id: None,

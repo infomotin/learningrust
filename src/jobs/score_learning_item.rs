@@ -1,6 +1,5 @@
 use laravel::model::update;
 use laravel::queue::{Queueable, job};
-use laravel::time::ToSpan;
 
 use crate::models::LearningItem;
 

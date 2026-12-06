@@ -18,19 +18,24 @@ interface DemoAccount {
 
 const demoAccounts: DemoAccount[] = [
     {
-        role: 'Admin',
-        email: 'admin@rustlearnlab.test',
-        description: 'Full workspace access',
+        role: 'Super administrator',
+        email: 'superadmin@rustlearn.test',
+        description: 'Access every workspace',
     },
     {
-        role: 'Instructor',
-        email: 'instructor@rustlearnlab.test',
-        description: 'Create and manage content',
+        role: 'Administrator',
+        email: 'admin@acme.test',
+        description: 'Manage Acme workspace',
     },
     {
-        role: 'Learner',
-        email: 'learner@rustlearnlab.test',
-        description: 'Explore assigned content',
+        role: 'Manager',
+        email: 'manager@acme.test',
+        description: 'Manage team content',
+    },
+    {
+        role: 'Member',
+        email: 'member@acme.test',
+        description: 'Create personal items',
     },
 ];
 
@@ -40,6 +45,7 @@ export default function Login() {
     const page = usePage<SharedProps>();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [remember, setRemember] = useState(false);
     const appName = page.props.appName || 'RustLearnLab';
 
     const useDemoAccount = (account: DemoAccount) => {
@@ -79,7 +85,8 @@ export default function Login() {
                                 </span>
                             </h1>
                             <p className="mt-6 max-w-lg text-lg leading-8 text-slate-300">
-                                Track learning items, collaborate with your team, and turn every exercise into measurable progress.
+                                Track learning items, collaborate with your team, and turn every exercise into
+                                measurable progress.
                             </p>
 
                             <div className="mt-10 grid max-w-lg grid-cols-3 gap-3">
@@ -88,7 +95,10 @@ export default function Login() {
                                     { value: 'Scoped', label: 'Tenant access' },
                                     { value: 'Secure', label: 'Role controls' },
                                 ].map((feature) => (
-                                    <div key={feature.label} className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur">
+                                    <div
+                                        key={feature.label}
+                                        className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur"
+                                    >
                                         <p className="text-lg font-bold text-white">{feature.value}</p>
                                         <p className="mt-1 text-xs text-slate-400">{feature.label}</p>
                                     </div>
@@ -110,18 +120,25 @@ export default function Login() {
 
                             <div className="rounded-3xl border border-white/10 bg-slate-900/90 p-6 shadow-2xl shadow-slate-950/30 backdrop-blur-xl sm:p-8 lg:border-slate-200 lg:bg-white lg:shadow-xl lg:shadow-slate-200/50 lg:dark:border-slate-800 lg:dark:bg-slate-900 lg:dark:shadow-black/20">
                                 <div>
-                                    <p className="text-xs font-bold uppercase tracking-[0.16em] text-indigo-400">Welcome back</p>
-                                    <h2 className="mt-2 text-2xl font-bold tracking-tight text-white lg:text-slate-950 lg:dark:text-white">Sign in to your workspace</h2>
+                                    <p className="text-xs font-bold uppercase tracking-[0.16em] text-indigo-400">
+                                        Welcome back
+                                    </p>
+                                    <h2 className="mt-2 text-2xl font-bold tracking-tight text-white lg:text-slate-950 lg:dark:text-white">
+                                        Sign in to your workspace
+                                    </h2>
                                     <p className="mt-2 text-sm leading-6 text-slate-400 lg:text-slate-500 lg:dark:text-slate-400">
                                         Continue learning, create content, and see what your team is building.
                                     </p>
                                 </div>
 
-                                <Form action="/login" method="post" className="mt-7">
+                                <Form<LoginFields> action="/login" method="post" className="mt-7">
                                     {({ errors, processing }) => (
                                         <div className="space-y-5">
                                             <div>
-                                                <label htmlFor="email" className="block text-sm font-semibold text-slate-200 lg:text-slate-800 lg:dark:text-slate-200">
+                                                <label
+                                                    htmlFor="email"
+                                                    className="block text-sm font-semibold text-slate-200 lg:text-slate-800 lg:dark:text-slate-200"
+                                                >
                                                     Email address
                                                 </label>
                                                 <input
@@ -149,7 +166,10 @@ export default function Login() {
                                             </div>
 
                                             <div>
-                                                <label htmlFor="password" className="block text-sm font-semibold text-slate-200 lg:text-slate-800 lg:dark:text-slate-200">
+                                                <label
+                                                    htmlFor="password"
+                                                    className="block text-sm font-semibold text-slate-200 lg:text-slate-800 lg:dark:text-slate-200"
+                                                >
                                                     Password
                                                 </label>
                                                 <input
@@ -178,9 +198,14 @@ export default function Login() {
 
                                             <label className="flex w-fit cursor-pointer items-center gap-2.5 text-sm text-slate-300 lg:text-slate-600 lg:dark:text-slate-400">
                                                 <input
+                                                    type="hidden"
                                                     name="remember"
+                                                    value={remember ? 'true' : 'false'}
+                                                />
+                                                <input
                                                     type="checkbox"
-                                                    value="1"
+                                                    checked={remember}
+                                                    onChange={(event) => setRemember(event.target.checked)}
                                                     className="size-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 dark:border-slate-600 dark:bg-slate-950"
                                                 />
                                                 Keep me signed in
@@ -208,13 +233,25 @@ export default function Login() {
                                 </Form>
                             </div>
 
-                            <section className="mt-6 rounded-2xl border border-slate-200 bg-white/80 p-5 shadow-sm backdrop-blur lg:dark:border-slate-800 lg:dark:bg-slate-900/80" aria-labelledby="demo-accounts-heading">
+                            <section
+                                className="mt-6 rounded-2xl border border-slate-200 bg-white/80 p-5 shadow-sm backdrop-blur lg:dark:border-slate-800 lg:dark:bg-slate-900/80"
+                                aria-labelledby="demo-accounts-heading"
+                            >
                                 <div className="flex items-center justify-between gap-4">
                                     <div>
-                                        <h3 id="demo-accounts-heading" className="text-sm font-semibold text-slate-900 dark:text-white">Demo role accounts</h3>
-                                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Select an account to fill the form.</p>
+                                        <h3
+                                            id="demo-accounts-heading"
+                                            className="text-sm font-semibold text-slate-900 dark:text-white"
+                                        >
+                                            Demo role accounts
+                                        </h3>
+                                        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                                            Select an account to fill the form.
+                                        </p>
                                     </div>
-                                    <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-300">Demo</span>
+                                    <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-300">
+                                        Demo
+                                    </span>
                                 </div>
 
                                 <div className="mt-4 grid gap-2">
@@ -229,15 +266,27 @@ export default function Login() {
                                                 {account.role.slice(0, 2).toUpperCase()}
                                             </span>
                                             <span className="min-w-0 flex-1">
-                                                <span className="block text-sm font-semibold text-slate-800 dark:text-slate-100">{account.role}</span>
-                                                <span className="block truncate text-xs text-slate-500 dark:text-slate-400">{account.email}</span>
+                                                <span className="block text-sm font-semibold text-slate-800 dark:text-slate-100">
+                                                    {account.role}
+                                                </span>
+                                                <span className="block truncate text-xs text-slate-500 dark:text-slate-400">
+                                                    {account.email}
+                                                </span>
                                             </span>
-                                            <span className="hidden text-xs text-slate-400 sm:block">{account.description}</span>
-                                            <Icon name="arrow-right" className="size-4 shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-indigo-500" />
+                                            <span className="hidden text-xs text-slate-400 sm:block">
+                                                {account.description}
+                                            </span>
+                                            <Icon
+                                                name="arrow-right"
+                                                className="size-4 shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-indigo-500"
+                                            />
                                         </button>
                                     ))}
                                 </div>
-                                <p className="mt-3 text-center text-xs text-slate-400 dark:text-slate-500">Password: <code className="font-mono text-slate-600 dark:text-slate-300">{demoPassword}</code></p>
+                                <p className="mt-3 text-center text-xs text-slate-400 dark:text-slate-500">
+                                    Password:{' '}
+                                    <code className="font-mono text-slate-600 dark:text-slate-300">{demoPassword}</code>
+                                </p>
                             </section>
                         </div>
                     </section>

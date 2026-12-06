@@ -88,7 +88,7 @@ pub async fn index(
     Authenticated(user): Authenticated<User>,
     Query(filters): Query<LearningItemFilters>,
 ) -> laravel::Result<Page> {
-    let tenant = require_active_tenant()?;
+    let tenant = require_active_tenant().await?;
     tenant_scope(&user, tenant.id)?;
 
     let mut query = LearningItem::query()
@@ -126,7 +126,7 @@ pub async fn index(
 }
 
 pub async fn create(Authenticated(user): Authenticated<User>) -> laravel::Result<Page> {
-    let tenant = require_active_tenant()?;
+    let tenant = require_active_tenant().await?;
     tenant_scope(&user, tenant.id)?;
     user.authorize(LearningItemPolicy::create, tenant.id).await?;
 
@@ -135,9 +135,10 @@ pub async fn create(Authenticated(user): Authenticated<User>) -> laravel::Result
 
 pub async fn store(
     Authenticated(user): Authenticated<User>,
+    session: Session,
     Valid(form): Valid<StoreLearningItem>,
 ) -> laravel::Result<Redirect> {
-    let tenant = require_active_tenant()?;
+    let tenant = require_active_tenant().await?;
     tenant_scope(&user, tenant.id)?;
     user.authorize(LearningItemPolicy::create, tenant.id).await?;
 
@@ -149,7 +150,7 @@ pub async fn store(
         return Err(ResourceConflict::new("That slug is already in use.").into());
     }
 
-    let completed_at = (form.status == LearningStatus::Completed).then(laravel::now);
+    let completed_at = (form.status == LearningStatus::Completed).then(|| laravel::now().timestamp());
     let item = create!(LearningItem {
         tenant: &tenant,
         user: &user,
@@ -159,7 +160,8 @@ pub async fn store(
     })
     .await?;
 
-    crate::actions::learning_items::queue_created_item(&item).await?;
+    let workflow_run_id = crate::actions::learning_items::queue_created_item(&item).await?;
+    session.put("workflow_run_id", workflow_run_id.to_string());
 
     Ok(redirect!(show, &item).with("status", "Learning item created."))
 }
@@ -168,7 +170,7 @@ pub async fn show(
     Authenticated(user): Authenticated<User>,
     item: LearningItem,
 ) -> laravel::Result<Page> {
-    let tenant = require_active_tenant()?;
+    let tenant = require_active_tenant().await?;
     tenant_scope(&user, tenant.id)?;
     user.authorize(LearningItemPolicy::view, (&item, tenant.id)).await?;
 
@@ -187,7 +189,7 @@ pub async fn edit(
     Authenticated(user): Authenticated<User>,
     item: LearningItem,
 ) -> laravel::Result<Page> {
-    let tenant = require_active_tenant()?;
+    let tenant = require_active_tenant().await?;
     tenant_scope(&user, tenant.id)?;
     user.authorize(LearningItemPolicy::update, (&item, tenant.id)).await?;
 
@@ -207,7 +209,7 @@ pub async fn update(
     item: LearningItem,
     Valid(form): Valid<UpdateLearningItem>,
 ) -> laravel::Result<Redirect> {
-    let tenant = require_active_tenant()?;
+    let tenant = require_active_tenant().await?;
     tenant_scope(&user, tenant.id)?;
     user.authorize(LearningItemPolicy::update, (&item, tenant.id)).await?;
 
@@ -223,7 +225,7 @@ pub async fn update(
     update!(item { ..form }).await?;
 
     let completed_at = if item.status == LearningStatus::Completed {
-        item.completed_at.or_else(laravel::now)
+        item.completed_at.or_else(|| Some(laravel::now().timestamp()))
     } else {
         None
     };
@@ -236,7 +238,7 @@ pub async fn destroy(
     Authenticated(user): Authenticated<User>,
     item: LearningItem,
 ) -> laravel::Result<Redirect> {
-    let tenant = require_active_tenant()?;
+    let tenant = require_active_tenant().await?;
     tenant_scope(&user, tenant.id)?;
     user.authorize(LearningItemPolicy::delete, (&item, tenant.id)).await?;
 
@@ -248,7 +250,7 @@ pub async fn destroy(
 pub async fn tenant_options(
     Authenticated(user): Authenticated<User>,
 ) -> laravel::Result<serde_json::Value> {
-    let tenant = require_active_tenant()?;
+    let tenant = require_active_tenant().await?;
     tenant_scope(&user, tenant.id)?;
 
     let tenants = if user.is_super_admin() {

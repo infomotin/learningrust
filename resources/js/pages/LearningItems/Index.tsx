@@ -13,16 +13,15 @@ import type {
 } from '@/types';
 
 interface LearningItemsIndexProps extends SharedProps {
-    items: LearningItem[];
-    filters: LearningItemFilters;
-    can: LearningItemPermissions;
+    items?: LearningItem[];
+    filters?: LearningItemFilters;
+    can?: LearningItemPermissions;
     meta?: PaginationMeta;
     links?: PaginationLink[];
 }
 
 const statusOptions = [
     { value: 'all', label: 'All statuses' },
-    { value: 'draft', label: 'Draft' },
     { value: 'planned', label: 'Planned' },
     { value: 'in_progress', label: 'In progress' },
     { value: 'completed', label: 'Completed' },
@@ -36,7 +35,7 @@ function statusClass(status: string): string {
         return 'bg-emerald-50 text-emerald-700 ring-emerald-600/20 dark:bg-emerald-950/60 dark:text-emerald-300';
     }
 
-    if (['in_progress', 'in-progress', 'active', 'running'].includes(normalized)) {
+    if (['in_progress', 'in-progress', 'in progress', 'active', 'running'].includes(normalized)) {
         return 'bg-indigo-50 text-indigo-700 ring-indigo-600/20 dark:bg-indigo-950/60 dark:text-indigo-300';
     }
 
@@ -73,7 +72,10 @@ export default function LearningItemsIndex({
         status: filters.status ?? '',
     };
     const knownStatus = statusOptions.some((option) => option.value === currentFilters.status);
-    const activeFilterCount = [currentFilters.search, currentFilters.status && currentFilters.status !== 'all' ? currentFilters.status : ''].filter(Boolean).length;
+    const activeFilterCount = [
+        currentFilters.search,
+        currentFilters.status && currentFilters.status !== 'all' ? currentFilters.status : '',
+    ].filter(Boolean).length;
 
     const visitPage = (pageNumber: number) => {
         router.get(
@@ -107,20 +109,47 @@ export default function LearningItemsIndex({
                 }
             >
                 <div className="space-y-5">
-                    <section className="rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900" aria-labelledby="filter-heading">
+                    <section
+                        className="rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                        aria-labelledby="filter-heading"
+                    >
                         <div className="flex flex-col gap-4 p-4 sm:p-5 lg:flex-row lg:items-end lg:justify-between">
                             <div>
-                                <h2 id="filter-heading" className="text-base font-semibold text-slate-900 dark:text-white">Find learning items</h2>
-                                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Results are automatically limited to your authorized tenant scope.</p>
+                                <h2
+                                    id="filter-heading"
+                                    className="text-base font-semibold text-slate-900 dark:text-white"
+                                >
+                                    Find learning items
+                                </h2>
+                                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                                    Results are automatically limited to your authorized tenant scope.
+                                </p>
                             </div>
 
-                            <Form action="/learning-items" method="get" className="grid w-full gap-3 sm:grid-cols-[minmax(14rem,1fr)_11rem_auto] lg:max-w-3xl">
+                            <Form
+                                action="/learning-items"
+                                method="get"
+                                transform={(data) => {
+                                    if (data.status !== 'all') return data;
+
+                                    const transformed = { ...data };
+                                    delete transformed.status;
+
+                                    return transformed;
+                                }}
+                                className="grid w-full gap-3 sm:grid-cols-[minmax(14rem,1fr)_11rem_auto] lg:max-w-3xl"
+                            >
                                 {({ processing }) => (
                                     <>
                                         <div>
-                                            <label htmlFor="search" className="sr-only">Search learning items</label>
+                                            <label htmlFor="search" className="sr-only">
+                                                Search learning items
+                                            </label>
                                             <div className="relative">
-                                                <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+                                                <Icon
+                                                    name="search"
+                                                    className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400"
+                                                />
                                                 <input
                                                     id="search"
                                                     name="search"
@@ -133,7 +162,9 @@ export default function LearningItemsIndex({
                                         </div>
 
                                         <div>
-                                            <label htmlFor="status" className="sr-only">Filter by status</label>
+                                            <label htmlFor="status" className="sr-only">
+                                                Filter by status
+                                            </label>
                                             <select
                                                 id="status"
                                                 name="status"
@@ -141,7 +172,9 @@ export default function LearningItemsIndex({
                                                 className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-800 shadow-sm transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
                                             >
                                                 {!knownStatus && currentFilters.status ? (
-                                                    <option value={currentFilters.status}>{currentFilters.status}</option>
+                                                    <option value={currentFilters.status}>
+                                                        {currentFilters.status}
+                                                    </option>
                                                 ) : null}
                                                 {statusOptions.map((option) => (
                                                     <option key={option.value} value={option.value}>
@@ -167,7 +200,9 @@ export default function LearningItemsIndex({
                         {activeFilterCount > 0 ? (
                             <div className="flex items-center gap-3 border-t border-slate-100 px-5 py-3 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
                                 <Icon name="filter" className="size-3.5" />
-                                <span>{activeFilterCount} active {activeFilterCount === 1 ? 'filter' : 'filters'}</span>
+                                <span>
+                                    {activeFilterCount} active {activeFilterCount === 1 ? 'filter' : 'filters'}
+                                </span>
                                 <Link
                                     href="/learning-items"
                                     className="font-semibold text-indigo-600 hover:text-indigo-500 dark:text-indigo-400"
@@ -178,12 +213,21 @@ export default function LearningItemsIndex({
                         ) : null}
                     </section>
 
-                    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900" aria-labelledby="items-heading">
+                    <section
+                        className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                        aria-labelledby="items-heading"
+                    >
                         <div className="flex items-center justify-between gap-4 border-b border-slate-200 px-5 py-4 dark:border-slate-800 sm:px-6">
                             <div>
-                                <h2 id="items-heading" className="text-base font-semibold text-slate-900 dark:text-white">Items</h2>
+                                <h2
+                                    id="items-heading"
+                                    className="text-base font-semibold text-slate-900 dark:text-white"
+                                >
+                                    Items
+                                </h2>
                                 <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                                    {meta?.total ?? items.length} {meta?.total === 1 ? 'result' : 'results'} in your scope
+                                    {meta?.total ?? items.length} {meta?.total === 1 ? 'result' : 'results'} in your
+                                    scope
                                 </p>
                             </div>
                             {page.props.auth?.tenant ? (
@@ -200,18 +244,35 @@ export default function LearningItemsIndex({
                                     <table className="w-full min-w-[58rem] text-left">
                                         <thead className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-800/40 dark:text-slate-400">
                                             <tr>
-                                                <th scope="col" className="px-6 py-3">Learning item</th>
-                                                <th scope="col" className="px-4 py-3">Status</th>
-                                                <th scope="col" className="px-4 py-3">Owner</th>
-                                                <th scope="col" className="px-4 py-3">Tenant</th>
-                                                <th scope="col" className="px-4 py-3">Points</th>
-                                                <th scope="col" className="px-4 py-3">Updated</th>
-                                                <th scope="col" className="px-6 py-3 text-right">Actions</th>
+                                                <th scope="col" className="px-6 py-3">
+                                                    Learning item
+                                                </th>
+                                                <th scope="col" className="px-4 py-3">
+                                                    Status
+                                                </th>
+                                                <th scope="col" className="px-4 py-3">
+                                                    Owner
+                                                </th>
+                                                <th scope="col" className="px-4 py-3">
+                                                    Tenant
+                                                </th>
+                                                <th scope="col" className="px-4 py-3">
+                                                    Points
+                                                </th>
+                                                <th scope="col" className="px-4 py-3">
+                                                    Updated
+                                                </th>
+                                                <th scope="col" className="px-6 py-3 text-right">
+                                                    Actions
+                                                </th>
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                                             {items.map((item) => (
-                                                <tr key={item.id} className="group transition hover:bg-slate-50/80 dark:hover:bg-slate-800/40">
+                                                <tr
+                                                    key={item.id}
+                                                    className="group transition hover:bg-slate-50/80 dark:hover:bg-slate-800/40"
+                                                >
                                                     <td className="max-w-md px-6 py-4">
                                                         <Link
                                                             href={`/learning-items/${item.id}`}
@@ -219,22 +280,32 @@ export default function LearningItemsIndex({
                                                         >
                                                             {item.title}
                                                         </Link>
-                                                        <p className="mt-1 truncate font-mono text-[11px] text-slate-400">/{item.slug}</p>
+                                                        <p className="mt-1 truncate font-mono text-[11px] text-slate-400">
+                                                            /{item.slug}
+                                                        </p>
                                                     </td>
                                                     <td className="px-4 py-4">
-                                                        <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold capitalize ring-1 ring-inset ${statusClass(item.status)}`}>
+                                                        <span
+                                                            className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold capitalize ring-1 ring-inset ${statusClass(item.status)}`}
+                                                        >
                                                             {item.status.replaceAll('_', ' ')}
                                                         </span>
                                                     </td>
-                                                    <td className="px-4 py-4 text-sm text-slate-600 dark:text-slate-300">{item.owner_name}</td>
-                                                    <td className="px-4 py-4 text-sm text-slate-500 dark:text-slate-400">{item.tenant_name ?? '—'}</td>
+                                                    <td className="px-4 py-4 text-sm text-slate-600 dark:text-slate-300">
+                                                        {item.owner_name}
+                                                    </td>
+                                                    <td className="px-4 py-4 text-sm text-slate-500 dark:text-slate-400">
+                                                        {item.tenant_name ?? '—'}
+                                                    </td>
                                                     <td className="px-4 py-4">
                                                         <span className="inline-flex items-center gap-1 text-sm font-semibold text-slate-700 dark:text-slate-200">
                                                             <Icon name="points" className="size-3.5 text-slate-400" />
                                                             {item.points}
                                                         </span>
                                                     </td>
-                                                    <td className="whitespace-nowrap px-4 py-4 text-xs text-slate-500 dark:text-slate-400">{formatDate(item.updated_at)}</td>
+                                                    <td className="whitespace-nowrap px-4 py-4 text-xs text-slate-500 dark:text-slate-400">
+                                                        {formatDate(item.updated_at)}
+                                                    </td>
                                                     <td className="px-6 py-4">
                                                         <div className="flex items-center justify-end gap-1">
                                                             <Link
@@ -259,16 +330,20 @@ export default function LearningItemsIndex({
                                                                 <Form
                                                                     action={`/learning-items/${item.id}`}
                                                                     method="delete"
-                                                                    onSubmit={(event) => {
-                                                                        if (!window.confirm(`Delete “${item.title}”? This cannot be undone.`)) {
-                                                                            event.preventDefault();
-                                                                        }
-                                                                    }}
                                                                 >
                                                                     {({ processing }) => (
                                                                         <button
                                                                             type="submit"
                                                                             disabled={processing}
+                                                                            onClick={(event) => {
+                                                                                if (
+                                                                                    !window.confirm(
+                                                                                        `Delete “${item.title}”? This cannot be undone.`,
+                                                                                    )
+                                                                                ) {
+                                                                                    event.preventDefault();
+                                                                                }
+                                                                            }}
                                                                             title="Delete item"
                                                                             aria-label={`Delete ${item.title}`}
                                                                             className="grid size-8 place-items-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 disabled:opacity-50 dark:hover:bg-rose-950 dark:hover:text-rose-300"
@@ -297,9 +372,13 @@ export default function LearningItemsIndex({
                                                     >
                                                         {item.title}
                                                     </Link>
-                                                    <p className="mt-1 font-mono text-[11px] text-slate-400">/{item.slug}</p>
+                                                    <p className="mt-1 font-mono text-[11px] text-slate-400">
+                                                        /{item.slug}
+                                                    </p>
                                                 </div>
-                                                <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold capitalize ring-1 ring-inset ${statusClass(item.status)}`}>
+                                                <span
+                                                    className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold capitalize ring-1 ring-inset ${statusClass(item.status)}`}
+                                                >
                                                     {item.status.replaceAll('_', ' ')}
                                                 </span>
                                             </div>
@@ -307,19 +386,27 @@ export default function LearningItemsIndex({
                                             <dl className="mt-4 grid grid-cols-2 gap-3 text-xs">
                                                 <div>
                                                     <dt className="text-slate-400">Owner</dt>
-                                                    <dd className="mt-1 font-medium text-slate-700 dark:text-slate-200">{item.owner_name}</dd>
+                                                    <dd className="mt-1 font-medium text-slate-700 dark:text-slate-200">
+                                                        {item.owner_name}
+                                                    </dd>
                                                 </div>
                                                 <div>
                                                     <dt className="text-slate-400">Workspace</dt>
-                                                    <dd className="mt-1 truncate font-medium text-slate-700 dark:text-slate-200">{item.tenant_name ?? '—'}</dd>
+                                                    <dd className="mt-1 truncate font-medium text-slate-700 dark:text-slate-200">
+                                                        {item.tenant_name ?? '—'}
+                                                    </dd>
                                                 </div>
                                                 <div>
                                                     <dt className="text-slate-400">Points</dt>
-                                                    <dd className="mt-1 font-medium text-slate-700 dark:text-slate-200">{item.points}</dd>
+                                                    <dd className="mt-1 font-medium text-slate-700 dark:text-slate-200">
+                                                        {item.points}
+                                                    </dd>
                                                 </div>
                                                 <div>
                                                     <dt className="text-slate-400">Updated</dt>
-                                                    <dd className="mt-1 font-medium text-slate-700 dark:text-slate-200">{formatDate(item.updated_at)}</dd>
+                                                    <dd className="mt-1 font-medium text-slate-700 dark:text-slate-200">
+                                                        {formatDate(item.updated_at)}
+                                                    </dd>
                                                 </div>
                                             </dl>
 
@@ -346,6 +433,15 @@ export default function LearningItemsIndex({
                                                             <button
                                                                 type="submit"
                                                                 disabled={processing}
+                                                                onClick={(event) => {
+                                                                    if (
+                                                                        !window.confirm(
+                                                                            `Delete “${item.title}”? This cannot be undone.`,
+                                                                        )
+                                                                    ) {
+                                                                        event.preventDefault();
+                                                                    }
+                                                                }}
                                                                 className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-50 disabled:opacity-50 dark:text-rose-400 dark:hover:bg-rose-950"
                                                             >
                                                                 <Icon name="trash" className="size-3.5" />
@@ -362,7 +458,11 @@ export default function LearningItemsIndex({
                         ) : (
                             <EmptyState
                                 title={activeFilterCount > 0 ? 'No items match these filters' : 'No learning items yet'}
-                                description={activeFilterCount > 0 ? 'Try a broader search or clear the active filters.' : 'Create a learning item to give your team something to work on.'}
+                                description={
+                                    activeFilterCount > 0
+                                        ? 'Try a broader search or clear the active filters.'
+                                        : 'Create a learning item to give your team something to work on.'
+                                }
                                 icon={<Icon name="book" className="size-5" />}
                                 action={
                                     activeFilterCount > 0 ? (
@@ -386,9 +486,23 @@ export default function LearningItemsIndex({
                         )}
 
                         {meta && meta.last_page > 1 ? (
-                            <nav className="flex flex-col gap-3 border-t border-slate-200 px-5 py-4 text-sm dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between sm:px-6" aria-label="Learning item pagination">
+                            <nav
+                                className="flex flex-col gap-3 border-t border-slate-200 px-5 py-4 text-sm dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between sm:px-6"
+                                aria-label="Learning item pagination"
+                            >
                                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                                    Showing <span className="font-semibold text-slate-700 dark:text-slate-200">{meta.from ?? 0}</span>–<span className="font-semibold text-slate-700 dark:text-slate-200">{meta.to ?? 0}</span> of <span className="font-semibold text-slate-700 dark:text-slate-200">{meta.total}</span>
+                                    Showing{' '}
+                                    <span className="font-semibold text-slate-700 dark:text-slate-200">
+                                        {meta.from ?? 0}
+                                    </span>
+                                    –
+                                    <span className="font-semibold text-slate-700 dark:text-slate-200">
+                                        {meta.to ?? 0}
+                                    </span>{' '}
+                                    of{' '}
+                                    <span className="font-semibold text-slate-700 dark:text-slate-200">
+                                        {meta.total}
+                                    </span>
                                 </p>
 
                                 {links && links.length > 0 ? (
@@ -403,8 +517,9 @@ export default function LearningItemsIndex({
                                                         ? 'bg-indigo-600 text-white'
                                                         : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
                                                 }`}
-                                                dangerouslySetInnerHTML={{ __html: link.label }}
-                                            />
+                                            >
+                                                {link.label}
+                                            </Link>
                                         ))}
                                     </div>
                                 ) : (

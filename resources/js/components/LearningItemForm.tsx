@@ -5,7 +5,6 @@ import type { LearningItem, Tenant } from '@/types';
 import Icon from './Icons';
 
 export const learningItemStatuses = [
-    { value: 'draft', label: 'Draft' },
     { value: 'planned', label: 'Planned' },
     { value: 'in_progress', label: 'In progress' },
     { value: 'completed', label: 'Completed' },
@@ -44,20 +43,29 @@ export default function LearningItemForm({
     const selectedTenant = item?.tenant_name
         ? tenants.find((tenant) => tenant.name === item.tenant_name)?.id
         : undefined;
+    const normalizedStatus = item?.status?.trim().toLowerCase().replaceAll(' ', '_').replaceAll('-', '_');
+    const selectedStatus = learningItemStatuses.some((status) => status.value === normalizedStatus)
+        ? normalizedStatus
+        : 'planned';
 
     return (
-        <Form action={action} method={method}>
+        <Form<LearningItemFormValues> action={action} method={method}>
             {({ errors, processing }) => (
                 <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
                     <section className="rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
                         <div className="border-b border-slate-200 px-5 py-4 dark:border-slate-800 sm:px-6">
                             <h2 className="text-base font-semibold text-slate-900 dark:text-white">Item details</h2>
-                            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Give learners a clear title and useful context.</p>
+                            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                                Give learners a clear title and useful context.
+                            </p>
                         </div>
 
                         <div className="space-y-5 p-5 sm:p-6">
                             <div>
-                                <label htmlFor="title" className="block text-sm font-semibold text-slate-800 dark:text-slate-200">
+                                <label
+                                    htmlFor="title"
+                                    className="block text-sm font-semibold text-slate-800 dark:text-slate-200"
+                                >
                                     Title <span className="text-rose-500">*</span>
                                 </label>
                                 <input
@@ -87,15 +95,19 @@ export default function LearningItemForm({
                             </div>
 
                             <div>
-                                <label htmlFor="slug" className="block text-sm font-semibold text-slate-800 dark:text-slate-200">
-                                    Slug
+                                <label
+                                    htmlFor="slug"
+                                    className="block text-sm font-semibold text-slate-800 dark:text-slate-200"
+                                >
+                                    Slug <span className="text-rose-500">*</span>
                                 </label>
                                 <input
                                     id="slug"
                                     name="slug"
                                     type="text"
+                                    required
                                     defaultValue={item?.slug ?? ''}
-                                    placeholder="generated-from-the-title"
+                                    placeholder="build-a-queue-backed-task"
                                     aria-invalid={Boolean(errors.slug)}
                                     aria-describedby={errors.slug ? 'slug-error' : 'slug-help'}
                                     className={`mt-2 w-full rounded-xl border bg-white px-3.5 py-2.5 font-mono text-sm text-slate-900 shadow-sm transition placeholder:font-sans placeholder:text-slate-400 focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-slate-950 dark:text-white ${
@@ -110,13 +122,16 @@ export default function LearningItemForm({
                                     </p>
                                 ) : (
                                     <p id="slug-help" className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
-                                        Optional. A unique URL-safe identifier will be generated when left blank.
+                                        Required. Use a unique, lowercase URL-safe identifier.
                                     </p>
                                 )}
                             </div>
 
                             <div>
-                                <label htmlFor="summary" className="block text-sm font-semibold text-slate-800 dark:text-slate-200">
+                                <label
+                                    htmlFor="summary"
+                                    className="block text-sm font-semibold text-slate-800 dark:text-slate-200"
+                                >
                                     Summary
                                 </label>
                                 <textarea
@@ -146,13 +161,16 @@ export default function LearningItemForm({
                             </div>
                             <div className="space-y-5 p-5">
                                 <div>
-                                    <label htmlFor="status" className="block text-sm font-semibold text-slate-800 dark:text-slate-200">
+                                    <label
+                                        htmlFor="status"
+                                        className="block text-sm font-semibold text-slate-800 dark:text-slate-200"
+                                    >
                                         Status
                                     </label>
                                     <select
                                         id="status"
                                         name="status"
-                                        defaultValue={item?.status ?? 'draft'}
+                                        defaultValue={selectedStatus}
                                         aria-invalid={Boolean(errors.status)}
                                         className={`mt-2 w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm transition focus:outline-none focus:ring-2 dark:bg-slate-950 dark:text-white ${
                                             errors.status
@@ -167,12 +185,17 @@ export default function LearningItemForm({
                                         ))}
                                     </select>
                                     {errors.status ? (
-                                        <p className="mt-1.5 text-sm text-rose-600 dark:text-rose-400">{errors.status}</p>
+                                        <p className="mt-1.5 text-sm text-rose-600 dark:text-rose-400">
+                                            {errors.status}
+                                        </p>
                                     ) : null}
                                 </div>
 
                                 <div>
-                                    <label htmlFor="points" className="block text-sm font-semibold text-slate-800 dark:text-slate-200">
+                                    <label
+                                        htmlFor="points"
+                                        className="block text-sm font-semibold text-slate-800 dark:text-slate-200"
+                                    >
                                         Points
                                     </label>
                                     <div className="relative mt-2">
@@ -195,13 +218,18 @@ export default function LearningItemForm({
                                         />
                                     </div>
                                     {errors.points ? (
-                                        <p className="mt-1.5 text-sm text-rose-600 dark:text-rose-400">{errors.points}</p>
+                                        <p className="mt-1.5 text-sm text-rose-600 dark:text-rose-400">
+                                            {errors.points}
+                                        </p>
                                     ) : null}
                                 </div>
 
                                 {showTenantPicker ? (
                                     <div>
-                                        <label htmlFor="tenant_id" className="block text-sm font-semibold text-slate-800 dark:text-slate-200">
+                                        <label
+                                            htmlFor="tenant_id"
+                                            className="block text-sm font-semibold text-slate-800 dark:text-slate-200"
+                                        >
                                             Workspace
                                         </label>
                                         <select
@@ -218,7 +246,9 @@ export default function LearningItemForm({
                                             ))}
                                         </select>
                                         {errors.tenant_id ? (
-                                            <p className="mt-1.5 text-sm text-rose-600 dark:text-rose-400">{errors.tenant_id}</p>
+                                            <p className="mt-1.5 text-sm text-rose-600 dark:text-rose-400">
+                                                {errors.tenant_id}
+                                            </p>
                                         ) : null}
                                     </div>
                                 ) : null}
@@ -231,7 +261,9 @@ export default function LearningItemForm({
                                     <Icon name="sparkles" className="size-4" />
                                 </span>
                                 <div>
-                                    <h2 className="text-sm font-semibold text-indigo-950 dark:text-indigo-100">Keep it actionable</h2>
+                                    <h2 className="text-sm font-semibold text-indigo-950 dark:text-indigo-100">
+                                        Keep it actionable
+                                    </h2>
                                     <p className="mt-1 text-xs leading-5 text-indigo-800/80 dark:text-indigo-200/80">
                                         Specific summaries help learners understand what success looks like.
                                     </p>

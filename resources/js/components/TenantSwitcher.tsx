@@ -19,11 +19,13 @@ export default function TenantSwitcher({
 }: TenantSwitcherProps) {
     const page = usePage<SharedProps>();
     const auth = page.props.auth;
+    const role = auth?.user?.role?.toLowerCase().replaceAll('_', '-') ?? '';
     const tenants = tenantsProp ?? auth?.availableTenants ?? [];
-    const userTenant = auth?.tenant ?? auth?.availableTenants?.find((tenant) => tenant.id === auth.user?.tenant_id) ?? null;
-    const currentTenant = currentTenantProp ?? userTenant;
+    const userTenant =
+        auth?.tenant ?? auth?.availableTenants?.find((tenant) => tenant.id === auth.user?.tenant_id) ?? null;
+    const currentTenant = currentTenantProp ?? userTenant ?? tenants[0] ?? null;
 
-    if (tenants.length === 0) {
+    if (role !== 'super-admin' || tenants.length === 0) {
         return null;
     }
 
@@ -32,7 +34,10 @@ export default function TenantSwitcher({
             {({ processing }) => (
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
                     <div className="min-w-0 flex-1">
-                        <label htmlFor="tenant-switcher" className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                        <label
+                            htmlFor="tenant-switcher"
+                            className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400"
+                        >
                             {label}
                         </label>
                         <div className="relative">

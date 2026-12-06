@@ -30,11 +30,7 @@ export default function PermissionGate({
 }: PermissionGateProps) {
     const page = usePage<SharedProps>();
     const grantedPermissions = permissionProp ?? page.props.auth?.permissions ?? [];
-    const requiredPermissions = permission
-        ? Array.isArray(permission)
-            ? permission
-            : [permission]
-        : [];
+    const requiredPermissions = permission ? (Array.isArray(permission) ? permission : [permission]) : [];
 
     if (requiredPermissions.length === 0) {
         return <>{children}</>;

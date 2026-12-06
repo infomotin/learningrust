@@ -1,5 +1,5 @@
 use laravel::auth::{Access, policy};
-use laravel::db::Enum;
+use laravel::Enum;
 use laravel::model::{BelongsTo, Faker, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
 use serde::{Deserialize, Serialize};
@@ -141,7 +141,7 @@ impl LearningItemFactory {
 
     pub fn completed(self) -> Self {
         self.state(|item, _| {
-            item.status(LearningStatus::Completed).completed_at(laravel::now())
+            item.status(LearningStatus::Completed).completed_at(laravel::now().timestamp())
         })
     }
 

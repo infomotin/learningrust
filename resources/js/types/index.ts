@@ -21,11 +21,12 @@ export interface AuthProps {
 }
 
 export interface FlashProps {
-    success?: string;
-    error?: string;
+    success?: string | null;
+    error?: string | null;
 }
 
 export interface SharedProps {
+    [key: string]: unknown;
     auth?: AuthProps;
     flash?: FlashProps;
     appName?: string;

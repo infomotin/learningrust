@@ -13,7 +13,7 @@ interface LearningItemEditProps extends SharedProps {
 export default function LearningItemEdit({ item, tenants = [] }: LearningItemEditProps) {
     const page = usePage<LearningItemEditProps>();
     const role = page.props.auth?.user?.role?.toLowerCase().replaceAll('_', '-') ?? '';
-    const canSelectTenant = ['super-admin', 'super admin', 'admin', 'administrator'].includes(role);
+    const canSelectTenant = ['super-admin', 'super admin'].includes(role);
 
     return (
         <>
@@ -44,12 +44,19 @@ export default function LearningItemEdit({ item, tenants = [] }: LearningItemEdi
                         cancelHref={`/learning-items/${item.id}`}
                     />
                 ) : (
-                    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900" role="status">
+                    <div
+                        className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                        role="status"
+                    >
                         <div className="flex items-center gap-3">
                             <span className="size-5 animate-spin rounded-full border-2 border-indigo-200 border-t-indigo-600" />
                             <div>
-                                <p className="text-sm font-semibold text-slate-900 dark:text-white">Loading learning item…</p>
-                                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Preparing the edit form.</p>
+                                <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                                    Loading learning item…
+                                </p>
+                                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                                    Preparing the edit form.
+                                </p>
                             </div>
                         </div>
                         <div className="mt-6 grid gap-4">

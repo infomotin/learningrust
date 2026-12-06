@@ -1,1 +1,9 @@
+pub mod api_learning_items;
+pub mod authentication;
+pub mod dashboard;
+pub mod demo_runs;
+pub mod learning_item_completions;
+pub mod learning_items;
+pub mod roles;
+pub mod tenants;
 pub mod welcome;

@@ -1,7 +1,6 @@
 mod handle_inertia_requests;
-mod resolve_tenant;
-
-use laravel::http::middleware;
+#[path = "resolve_tenant.rs"]
+mod resolve_tenant_middleware;
 
 pub use handle_inertia_requests::HandleInertiaRequests;
-pub use resolve_tenant::resolve_tenant;
+pub use resolve_tenant_middleware::resolve_tenant;

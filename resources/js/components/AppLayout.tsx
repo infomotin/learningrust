@@ -58,12 +58,16 @@ export default function AppLayout({ children, title, description, actions }: App
                     <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-indigo-600 text-white shadow-sm shadow-indigo-600/20">
                         <Icon name="sparkles" className="size-5" />
                     </span>
-                    <span className="truncate text-sm font-bold tracking-tight text-slate-950 dark:text-white">{appName}</span>
+                    <span className="truncate text-sm font-bold tracking-tight text-slate-950 dark:text-white">
+                        {appName}
+                    </span>
                 </Link>
             </div>
 
             <nav className="flex-1 space-y-1 px-3 py-5" aria-label="Primary navigation">
-                <p className="px-3 pb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">Learn</p>
+                <p className="px-3 pb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400 dark:text-slate-500">
+                    Learn
+                </p>
                 {navigation.map((item) => {
                     const active = isActive(item.href);
 
@@ -97,7 +101,9 @@ export default function AppLayout({ children, title, description, actions }: App
                                 {initials(user.name)}
                             </span>
                             <div className="min-w-0 flex-1">
-                                <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{user.name}</p>
+                                <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">
+                                    {user.name}
+                                </p>
                                 <p className="truncate text-xs text-slate-500 dark:text-slate-400">{user.email}</p>
                             </div>
                         </div>
@@ -182,7 +188,9 @@ export default function AppLayout({ children, title, description, actions }: App
                                 </Link>
                             )}
                             {auth?.tenant ? (
-                                <p className="truncate text-xs text-slate-500 dark:text-slate-400">{auth.tenant.name}</p>
+                                <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+                                    {auth.tenant.name}
+                                </p>
                             ) : null}
                         </div>
 
@@ -193,8 +201,12 @@ export default function AppLayout({ children, title, description, actions }: App
                 <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
                     {description ? (
                         <div className="mb-6">
-                            <h1 className="text-2xl font-bold tracking-tight text-slate-950 dark:text-white">{title}</h1>
-                            <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-500 dark:text-slate-400">{description}</p>
+                            <h1 className="text-2xl font-bold tracking-tight text-slate-950 dark:text-white">
+                                {title}
+                            </h1>
+                            <p className="mt-1 max-w-3xl text-sm leading-6 text-slate-500 dark:text-slate-400">
+                                {description}
+                            </p>
                         </div>
                     ) : null}
                     {children}
@@ -202,7 +214,11 @@ export default function AppLayout({ children, title, description, actions }: App
             </div>
 
             {page.props.flash?.success || page.props.flash?.error ? (
-                <div className="fixed right-4 top-20 z-40 w-[min(24rem,calc(100vw-2rem))]" role="status" aria-live="polite">
+                <div
+                    className="fixed right-4 top-20 z-40 w-[min(24rem,calc(100vw-2rem))]"
+                    role="status"
+                    aria-live="polite"
+                >
                     <div
                         className={`flex items-start gap-3 rounded-xl border px-4 py-3 text-sm shadow-lg backdrop-blur ${
                             page.props.flash?.error

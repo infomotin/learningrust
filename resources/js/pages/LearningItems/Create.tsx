@@ -13,7 +13,7 @@ interface LearningItemCreateProps extends SharedProps {
 export default function LearningItemCreate({ item, tenants = [] }: LearningItemCreateProps) {
     const page = usePage<LearningItemCreateProps>();
     const role = page.props.auth?.user?.role?.toLowerCase().replaceAll('_', '-') ?? '';
-    const canSelectTenant = ['super-admin', 'super admin', 'admin', 'administrator'].includes(role);
+    const canSelectTenant = ['super-admin', 'super admin'].includes(role);
 
     return (
         <>
