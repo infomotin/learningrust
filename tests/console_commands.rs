@@ -18,3 +18,13 @@ async fn the_digest_command_succeeds(app: Application) {
 
     app.command("lab:send-digest").await.assert_successful();
 }
+
+#[laravel::test]
+async fn the_benchmark_command_measures_the_tenant_query(app: Application) {
+    app.seed(seeders::demo).await;
+
+    app.command("lab:benchmark --iterations 5")
+        .await
+        .assert_successful()
+        .assert_error_output_contains("tenant-scoped queries");
+}

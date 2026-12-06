@@ -54,9 +54,12 @@ worker, and the Vite dev server, and restarts the Rust parts when a `.rs` file, 
 
 The application is then available at <http://learningrust.test>.
 
-> The `laravel` CLI runs the compiled binary. If the development server holds the binary open on
-> Windows, run the CLI through a separate build directory, or stop the dev server first:
-> `cargo run -- migrate:fresh --seed`.
+> **Windows and the file lock.** The server and the queue worker are two separate processes, and
+> Windows refuses to replace a running `.exe`. Because both of them build the same binary, the
+> second one fails with `failed to remove file target\debug\learningrust.exe` and the worker stops.
+> The `dev:server` and `dev:queue` scripts therefore build into their own directories
+> (`target/server` and `target/queue`), which leaves `target/debug` free for `cargo test` and for
+> the `laravel` CLI. On macOS and Linux the same scripts work unchanged.
 
 ## 3. Demo accounts
 
@@ -330,12 +333,18 @@ every action.
 | Daily digest | `src/console/mod.rs` | Runs every day at 08:00 UTC |
 | `lab:run-demo` | `src/console/commands.rs` | Queues the batch from the command line |
 | `lab:send-digest` | `src/console/commands.rs` | Runs the scheduled task by hand |
+| `lab:benchmark` | `src/console/commands.rs` | Measures the tenant-scoped query (see §14) |
 
 The queue uses the database driver in development (`QUEUE_CONNECTION=database`), so the work
 survives a restart. Redis and SQS are compiled in and can be selected with the same variable.
 
 The workflow stores its state in the database (`WORKFLOW_STORE=database`), which is what makes the
 ten-minute delay durable: the worker can stop and start again and the run continues.
+
+The dashboard's "Automation status" card reads the real numbers: `queue::manager().sizes(..)`
+reports the waiting, running, and delayed jobs, and `workflow::find(..)` reports the state of the
+run that the session remembers. The "Run the background demo" button posts to `/demo/run`, which
+queues the batch for the active tenant.
 
 ## 13. Testing
 
@@ -352,12 +361,13 @@ What the suite covers:
 | --- | --- |
 | `tests/welcome.rs` | The root URL redirects, the health endpoint answers |
 | `tests/api.rs` | The stateless API endpoint works |
+| `tests/dashboard.rs` | The dashboard counts the tenant's items, reports the live queue, and the demo run queues a batch |
 | `tests/authentication.rs` | Guests are redirected, login and logout work, bad credentials are rejected |
 | `tests/authorization.rs` | Viewers cannot create or delete, members cannot touch other people's items, only super administrators switch tenants |
 | `tests/tenant_isolation.rs` | Tenant A cannot see, open, update, or delete tenant B's data |
 | `tests/learning_items.rs` | The whole CRUD flow, validation, unique slugs, completion, and the JSON API |
 | `tests/background_work.rs` | The jobs update the item, and the scheduled task runs |
-| `tests/console_commands.rs` | Both commands succeed, and the demo command queues a batch |
+| `tests/console_commands.rs` | The three commands succeed, the demo command queues a batch, and the benchmark measures the query |
 
 The tests use the framework's fakes, so nothing is sent or queued for real:
 
@@ -377,13 +387,29 @@ workflows.assert_started::<LearningProgressWorkflow>();
 
 ```shell
 # The database side: the query the list page runs, repeated.
-cargo run --release -- lab:benchmark --iterations 500
+laravel lab:benchmark --iterations 500
 
 # The HTTP side: a burst of authenticated requests.
 pwsh -File scripts/load-test.ps1 -Requests 50
 ```
 
-Build the release profile first. A debug build measures the compiler, not the application.
+Build the release profile first for a meaningful number:
+`cargo build --release` and then `target\release\learningrust.exe lab:benchmark --iterations 500`.
+A debug build measures the compiler, not the application.
+
+What the two commands print on a laptop with the demo data:
+
+```text
+Ran 50 tenant-scoped queries in 51.11ms (0.001 each, 150 rows read).
+
+Requests : 15
+Average  : 38.72 ms
+Fastest  : 29.11 ms
+Slowest  : 50.26 ms
+```
+
+Read the numbers as a baseline to compare against, not as a promise: the hardware, the database
+driver, and the number of tenants change them.
 
 ### 14.2 What the lab already does
 

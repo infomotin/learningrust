@@ -57,12 +57,16 @@ export interface RolePermissions {
 export interface QueueDemo {
     queued: number;
     status: string;
+    pending?: number;
+    delayed?: number;
+    reserved?: number;
 }
 
 export interface WorkflowDemo {
     run_id: string;
     status: string;
     step: string;
+    queued?: number;
 }
 
 export interface LearningItem {

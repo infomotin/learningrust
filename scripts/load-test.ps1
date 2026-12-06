@@ -32,23 +32,32 @@ param(
 
 $ErrorActionPreference = "Stop"
 
+# The framework writes the CSRF token to the `XSRF-TOKEN` cookie and expects it back in the
+# `X-XSRF-TOKEN` header, which is what the Inertia client does.
+function Get-XsrfToken($session) {
+    $cookie = $session.Cookies.GetCookies($Url) | Where-Object { $_.Name -eq "XSRF-TOKEN" }
+
+    if (-not $cookie) {
+        throw "The application did not set the XSRF-TOKEN cookie."
+    }
+
+    return [System.Uri]::UnescapeDataString($cookie.Value)
+}
+
 Write-Host "Logging in as $Email against $Url"
 
 $session = New-Object Microsoft.PowerShell.Commands.WebRequestSession
-$login = Invoke-WebRequest -Uri "$Url/login" -WebSession $session -UseBasicParsing
+Invoke-WebRequest -Uri "$Url/login" -WebSession $session -UseBasicParsing | Out-Null
 
-$token = [regex]::Match($login.Content, 'name="csrf-token" content="([^"]+)"').Groups[1].Value
-if (-not $token) {
-    $token = [regex]::Match($login.Content, '"csrfToken":"([^"]+)"').Groups[1].Value
-}
+$headers = @{ "X-XSRF-TOKEN" = Get-XsrfToken $session }
+$body = @{ email = $Email; password = $Password }
 
-$body = @{
-    email = $Email
-    password = $Password
-    _token = $token
-}
+Invoke-WebRequest -Uri "$Url/login" -Method POST -Body $body -Headers $headers -WebSession $session -UseBasicParsing -MaximumRedirection 5 | Out-Null
 
-Invoke-WebRequest -Uri "$Url/login" -Method POST -Body $body -WebSession $session -UseBasicParsing -MaximumRedirection 5 | Out-Null
+# The token changes with the session, so read the cookie again after logging in.
+$headers = @{ "X-XSRF-TOKEN" = Get-XsrfToken $session }
+
+Write-Host "Sending $Requests requests to $Url/learning-items"
 
 $timings = @()
 

@@ -1,5 +1,7 @@
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
+use laravel::queue;
+use laravel::workflow;
 use serde_json::json;
 
 use crate::http::handlers::learning_items::LearningItemView;
@@ -52,9 +54,30 @@ pub async fn show(Authenticated(user): Authenticated<User>, session: Session) ->
         })
         .collect::<Vec<_>>();
 
-    let workflow_run_id = session
-        .get::<String>("workflow_run_id")
+    // The automation card shows the real state of the queues and of the last workflow run,
+    // instead of fixed numbers.
+    let queue_connection = laravel::config().queue.default.clone();
+    let default_queue = queue_sizes(&queue_connection, "default").await?;
+    let workflow_queue = queue_sizes(&queue_connection, "workflows").await?;
+
+    let workflow_run_id = session.get::<String>("workflow_run_id");
+    let workflow_run = match workflow_run_id.as_deref() {
+        Some(run_id) => match run_id.parse::<workflow::RunId>() {
+            Ok(run_id) => workflow::find(run_id).await?,
+            Err(_) => None,
+        },
+        None => None,
+    };
+
+    let workflow_status = workflow_run
+        .as_ref()
+        .map(|run| run.status().as_str().to_owned())
         .unwrap_or_else(|| "not-started".to_owned());
+    let workflow_step = workflow_run
+        .as_ref()
+        .and_then(|run| run.steps().last())
+        .map(|step| step.name().to_owned())
+        .unwrap_or_else(|| "waiting to start".to_owned());
 
     Ok(inertia::render(
         "Dashboard",
@@ -68,14 +91,39 @@ pub async fn show(Authenticated(user): Authenticated<User>, session: Session) ->
             recentItems => recent_item_views,
             rolePermissions => role_permissions,
             queueDemo => json!({
-                "queued": 2,
-                "status": "Database-backed queue ready",
+                "queued": default_queue["pending"].as_u64().unwrap_or_default()
+                    + workflow_queue["pending"].as_u64().unwrap_or_default(),
+                "status": if default_queue["pending"].as_u64().unwrap_or_default() > 0 {
+                    "Jobs are waiting"
+                } else {
+                    "Queue is drained"
+                },
+                "pending": default_queue["pending"],
+                "delayed": default_queue["delayed"],
+                "reserved": default_queue["reserved"],
             }),
             workflowDemo => json!({
-                "run_id": workflow_run_id,
-                "status": "Durable workflow enabled",
-                "step": "prepare learning item",
+                "run_id": workflow_run_id.unwrap_or_else(|| "not-started".to_owned()),
+                "status": workflow_status,
+                "step": workflow_step,
+                "queued": workflow_queue["pending"],
             }),
         },
     ))
+}
+
+/// The number of jobs a queue holds, in each state.
+///
+/// A driver that cannot count its jobs, such as the `sync` connection, reports zeroes.
+async fn queue_sizes(connection: &str, queue_name: &str) -> laravel::Result<serde_json::Value> {
+    let sizes = queue::manager().sizes(connection, queue_name).await?;
+
+    Ok(match sizes {
+        Some(sizes) => json!({
+            "pending": sizes.pending,
+            "delayed": sizes.delayed,
+            "reserved": sizes.reserved,
+        }),
+        None => json!({ "pending": 0, "delayed": 0, "reserved": 0 }),
+    })
 }

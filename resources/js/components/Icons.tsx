@@ -20,6 +20,7 @@ export type IconName =
     | 'menu'
     | 'plus'
     | 'points'
+    | 'play'
     | 'roles'
     | 'search'
     | 'sparkles'
@@ -128,6 +129,12 @@ export default function Icon({ name, className = 'size-5', ...props }: IconProps
             <>
                 <circle cx="12" cy="12" r="9" />
                 <path d="m9 12 2 2 4-4" />
+            </>
+        ),
+        play: (
+            <>
+                <circle cx="12" cy="12" r="9" />
+                <path d="m10 8 6 4-6 4Z" />
             </>
         ),
         roles: (

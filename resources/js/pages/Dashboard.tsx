@@ -1,4 +1,4 @@
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Form, Head, Link, usePage } from '@inertiajs/react';
 
 import AppLayout from '@/components/AppLayout';
 import EmptyState from '@/components/EmptyState';
@@ -419,9 +419,21 @@ export default function Dashboard({
                                             Jobs waiting in queue
                                         </p>
                                     </div>
-                                    <div className="flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
-                                        <Icon name="activity" className="size-4" />
-                                        Worker heartbeat
+                                    <div className="text-right">
+                                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                                            {queueDemo?.reserved ?? 0} running · {queueDemo?.delayed ?? 0} delayed
+                                        </p>
+                                        <PermissionGate permission={['reports.view']}>
+                                            <Form action="/demo/run" method="post">
+                                                <button
+                                                    type="submit"
+                                                    className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 transition hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300"
+                                                >
+                                                    <Icon name="play" className="size-3.5" />
+                                                    Run the background demo
+                                                </button>
+                                            </Form>
+                                        </PermissionGate>
                                     </div>
                                 </div>
                             </article>
